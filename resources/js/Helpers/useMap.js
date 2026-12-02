@@ -53,13 +53,20 @@ export const openPoint = (leafletObject, point) => {
 };
 
 export const fetchPoint = (leafletObject, pointId) => {
-    updateMap(leafletObject, route().current(), route().params, {
+    const options = {
         only: ['point'],
         replace: true,
-        headers: {
+    };
+
+    // Inertia's HTTP client sends header values as strings, so a null id would
+    // arrive as "null". Omit the header instead: the server then returns no point.
+    if (!isNull(pointId) && !isUndefined(pointId)) {
+        options.headers = {
             'Map-Point': pointId,
-        },
-    });
+        };
+    }
+
+    updateMap(leafletObject, route().current(), route().params, options);
 };
 
 export const closePanel = (leafletObject) => {
