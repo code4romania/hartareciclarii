@@ -37,7 +37,11 @@ class MapController extends Controller
     public function index(Request $request, MapCoordinates $coordinates): Response
     {
         if ($request->filters()->isEmpty()) {
-            return $this->render($coordinates);
+            // Send `context` explicitly so that clearing the last filter (a partial
+            // reload that asks for `context`) resets a previous `filter` context.
+            return $this->render($coordinates, [
+                'context' => null,
+            ]);
         }
 
         return $this->render($coordinates, [
@@ -247,13 +251,16 @@ class MapController extends Controller
 
     protected function lazyFetchPoint(Request $request): OptionalProp
     {
-        return Inertia::optional(function () use ($request) {
-            if (! $request->hasHeader('Map-Point')) {
+        return Inertia::optional(function () use ($request): ?PointDetailsResource {
+            // A missing or non-numeric header means the user is closing the panel.
+            $pointId = filter_var($request->header('Map-Point'), \FILTER_VALIDATE_INT);
+
+            if ($pointId === false) {
                 return null;
             }
 
             return PointDetailsResource::make(
-                Point::findOrFail($request->header('Map-Point'))
+                Point::findOrFail($pointId)
             );
         });
     }
