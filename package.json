@@ -27,7 +27,7 @@
         "lodash.pickby": "^4.6.0",
         "prettier": "^3.10.3",
         "prettier-plugin-tailwindcss": "^0.8.1",
-        "primevue": "^4.5.5",
+        "primevue": "^5.0.7",
         "tailwindcss": "^4.3.5",
         "vite": "^8.4.6",
         "vite-plugin-manifest-sri": "^0.2.0",
